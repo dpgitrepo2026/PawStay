@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawStay — Interactive Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --amber:#E8823A;--amber-light:#F5A76A;--amber-pale:#FDF3EB;--amber-dim:rgba(232,130,58,0.15);
+  --cream:#FEFAF5;--bark:#2C1A0E;--bark-mid:#5C3D22;
+  --sage:#4ADE80;--sage-dim:rgba(74,222,128,0.12);
+  --red:#F87171;--red-dim:rgba(248,113,113,0.12);
+  --blue:#60A5FA;--blue-dim:rgba(96,165,250,0.12);
+  --yellow:#FCD34D;--yellow-dim:rgba(252,211,77,0.12);
+  --stone:#F0EBE3;--stone2:#E8E0D5;
+  --dark:#0F1117;--dark-surf:#181C27;--dark-surf2:#1F2435;
+  --d-text:#E8EAF0;--d-muted:#6B7280;--d-border:rgba(255,255,255,0.07);
+  --mono:'IBM Plex Mono',monospace;
+  --serif:'Playfair Display',serif;
+  --sans:'DM Sans',sans-serif;
+}
+html,body{height:100%;font-family:var(--sans);}
+body{background:#1a1a2e;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:1rem;}
+
+/* DEVICE SHELL */
+.device{width:390px;height:780px;background:var(--cream);border-radius:40px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,0.5),0 0 0 8px #2a2a3e,0 0 0 10px #1a1a2e;position:relative;display:flex;flex-direction:column;}
+
+/* MODE SWITCHER */
+.mode-bar{display:flex;gap:0.5rem;margin-bottom:1.25rem;}
+.mode-btn{padding:0.5rem 1.25rem;border-radius:50px;border:1.5px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.5);font-family:var(--sans);font-size:0.82rem;font-weight:500;cursor:pointer;transition:all 0.2s;}
+.mode-btn.active{background:var(--amber);border-color:var(--amber);color:white;}
+.mode-btn:hover:not(.active){border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);}
+.prototype-label{color:rgba(255,255,255,0.3);font-size:0.72rem;text-align:center;margin-bottom:0.5rem;letter-spacing:0.08em;text-transform:uppercase;}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.scroll-area::-webkit-scrollbar{display:none;}
+
+/* STATUS BAR */
+.status-bar{display:flex;justify-content:space-between;align-items:center;padding:0.75rem 1.25rem 0.25rem;flex-shrink:0;}
+.status-time{font-family:var(--mono);font-size:0.78rem;font-weight:500;color:var(--bark);}
+.status-icons{display:flex;gap:4px;align-items:center;font-size:0.7rem;color:var(--bark);}
+
+/* NAVBAR */
+.app-nav{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 1.25rem 0.75rem;flex-shrink:0;}
+.nav-logo{font-family:var(--serif);font-size:1.2rem;font-weight:900;color:var(--bark);}
+.nav-logo span{color:var(--amber);}
+.nav-icon-btn{width:36px;height:36px;border-radius:50%;background:var(--stone);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all 0.2s;}
+.nav-icon-btn:hover{background:var(--stone2);}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;border-top:1px solid var(--stone);flex-shrink:0;background:white;}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:0.6rem 0;gap:3px;cursor:pointer;transition:all 0.15s;border:none;background:transparent;}
+.bnav-icon{font-size:1.2rem;}
+.bnav-label{font-size:0.62rem;color:var(--bark-mid);font-weight:500;}
+.bnav-item.active .bnav-label{color:var(--amber);}
+.bnav-dot{width:4px;height:4px;border-radius:50%;background:var(--amber);display:none;}
+.bnav-item.active .bnav-dot{display:block;}
+
+/* CARDS */
+.card{background:white;border-radius:20px;padding:1.1rem;margin:0 1rem 0.85rem;box-shadow:0 2px 12px rgba(44,26,14,0.06);border:1px solid rgba(44,26,14,0.05);}
+.card:active{transform:scale(0.98);}
+
+/* CHIPS */
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--stone);border-radius:50px;padding:3px 10px;font-size:0.72rem;color:var(--bark-mid);font-weight:500;}
+.chip.green{background:var(--sage-dim);color:#16a34a;}
+.chip.amber{background:var(--amber-pale);color:var(--amber);}
+.chip.blue{background:var(--blue-dim);color:#2563eb;}
+
+/* BUTTONS */
+.btn{display:block;width:100%;padding:0.85rem;border-radius:50px;border:none;font-family:var(--sans);font-size:0.92rem;font-weight:500;cursor:pointer;transition:all 0.2s;text-align:center;}
+.btn-primary{background:var(--amber);color:white;box-shadow:0 4px 16px rgba(232,130,58,0.3);}
+.btn-primary:hover{background:var(--bark);transform:translateY(-1px);}
+.btn-secondary{background:var(--stone);color:var(--bark);}
+.btn-secondary:hover{background:var(--stone2);}
+.btn-sm{padding:0.45rem 1rem;font-size:0.8rem;width:auto;display:inline-block;}
+
+/* FORM ELEMENTS */
+.form-group{margin-bottom:1rem;}
+.form-label{display:block;font-size:0.78rem;font-weight:500;color:var(--bark);margin-bottom:0.35rem;}
+.form-input{width:100%;padding:0.75rem 1rem;border:1.5px solid var(--stone2);border-radius:12px;font-family:var(--sans);font-size:0.88rem;color:var(--bark);background:white;outline:none;transition:border-color 0.2s;}
+.form-input:focus{border-color:var(--amber);}
+.form-select{width:100%;padding:0.75rem 1rem;border:1.5px solid var(--stone2);border-radius:12px;font-family:var(--sans);font-size:0.88rem;color:var(--bark);background:white;outline:none;appearance:none;}
+.form-select:focus{border-color:var(--amber);}
+
+/* SECTION HEADERS */
+.section-head{padding:0.5rem 1.25rem 0.75rem;display:flex;align-items:center;justify-content:space-between;}
+.section-title{font-family:var(--serif);font-size:1.25rem;font-weight:700;color:var(--bark);}
+.section-link{font-size:0.78rem;color:var(--amber);font-weight:500;cursor:pointer;}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:50px;font-size:0.7rem;font-weight:500;}
+.badge-green{background:var(--sage-dim);color:#16a34a;}
+.badge-red{background:var(--red-dim);color:#dc2626;}
+.badge-amber{background:var(--amber-pale);color:var(--amber);}
+.badge-blue{background:var(--blue-dim);color:#2563eb;}
+
+/* AVATAR */
+.avatar{border-radius:50%;background:var(--amber-pale);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.4rem;}
+.avatar-sm{width:36px;height:36px;font-size:1rem;}
+.avatar-md{width:48px;height:48px;}
+.avatar-lg{width:64px;height:64px;font-size:2rem;}
+
+/* STAR RATING */
+.stars{color:var(--amber);font-size:0.8rem;letter-spacing:1px;}
+
+/* PROGRESS */
+.progress-bar{height:4px;background:var(--stone);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--amber);border-radius:2px;transition:width 0.4s ease;}
+
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:0.65rem 0;border-bottom:1px solid var(--stone);}
+.toggle-wrap:last-child{border-bottom:none;}
+.toggle-label{font-size:0.85rem;color:var(--bark);font-weight:400;}
+.toggle-sub{font-size:0.72rem;color:var(--bark-mid);margin-top:1px;}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0;cursor:pointer;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{position:absolute;inset:0;background:var(--stone2);border-radius:50px;transition:all 0.2s;}
+.toggle input:checked+.toggle-track{background:var(--amber);}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;background:white;border-radius:50%;transition:all 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.15);}
+.toggle input:checked~.toggle-thumb{left:21px;}
+
+/* NOTIFICATION DOT */
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid white;position:absolute;top:-2px;right:-2px;}
+
+/* BACK BTN */
+.back-btn{background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--bark);padding:0.25rem;display:flex;align-items:center;gap:0.35rem;font-family:var(--sans);font-size:0.85rem;color:var(--bark-mid);}
+.back-btn:hover{color:var(--amber);}
+
+/* HERO BANNER */
+.hero-banner{background:linear-gradient(135deg,var(--bark) 0%,var(--bark-mid) 100%);margin:0 1rem 1rem;border-radius:20px;padding:1.25rem;position:relative;overflow:hidden;}
+.hero-banner::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(232,130,58,0.2);border-radius:50%;}
+.hero-banner::after{content:'';position:absolute;bottom:-20px;right:20px;width:80px;height:80px;background:rgba(232,130,58,0.1);border-radius:50%;}
+.hero-banner h2{font-family:var(--serif);font-size:1.1rem;font-weight:700;color:white;margin-bottom:0.35rem;}
+.hero-banner p{font-size:0.78rem;color:rgba(255,255,255,0.6);margin-bottom:0.85rem;font-weight:300;}
+.hero-banner .btn{background:var(--amber);color:white;padding:0.55rem 1.25rem;width:auto;display:inline-block;font-size:0.82rem;}
+
+/* STEP INDICATOR */
+.step-indicator{display:flex;gap:6px;justify-content:center;padding:0.5rem 0;}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--stone2);transition:all 0.2s;}
+.step-dot.active{background:var(--amber);width:20px;border-radius:4px;}
+
+/* ANIMATIONS */
+@keyframes slideIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+.animate-in{animation:slideIn 0.3s ease both;}
+.animate-up{animation:slideUp 0.3s ease both;}
+
+/* SUCCESS SCREEN */
+.success-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:1;padding:2rem;}
+.success-icon{font-size:4rem;margin-bottom:1rem;animation:pulse 1s ease 0.3s;}
+.success-title{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--bark);margin-bottom:0.5rem;}
+.success-sub{font-size:0.88rem;color:var(--bark-mid);line-height:1.6;font-weight:300;margin-bottom:2rem;}
+
+/* MAP PLACEHOLDER */
+.map-placeholder{background:linear-gradient(135deg,#e8f5e9 0%,#c8e6c9 100%);border-radius:16px;margin:0 1rem 1rem;height:160px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.map-pin{position:absolute;font-size:1.5rem;animation:pulse 2s ease infinite;}
+.map-overlay{position:absolute;bottom:0.75rem;left:0.75rem;right:0.75rem;background:white;border-radius:10px;padding:0.5rem 0.75rem;display:flex;align-items:center;justify-content:space-between;}
+
+/* DARK SCREENS (admin/sitter board) */
+.dark-screen{background:var(--dark);}
+.dark-screen .status-bar{background:var(--dark);}
+.dark-screen .status-time,.dark-screen .status-icons{color:var(--d-text);}
+.dark-screen .app-nav{background:var(--dark-surf);border-bottom:1px solid var(--d-border);}
+.dark-screen .nav-logo{color:var(--d-text);}
+.dark-screen .nav-icon-btn{background:var(--dark-surf2);color:var(--d-text);}
+.dark-screen .bottom-nav{background:var(--dark-surf);border-top:1px solid var(--d-border);}
+.dark-screen .bnav-label{color:rgba(232,234,240,0.4);}
+.dark-screen .bnav-item.active .bnav-label{color:var(--amber);}
+.dark-card{background:var(--dark-surf);border:1px solid var(--d-border);border-radius:16px;padding:1rem;margin:0 1rem 0.75rem;}
+.dark-card:active{transform:scale(0.98);}
+.d-text{color:var(--d-text);}
+.d-muted{color:var(--d-muted);}
+.d-section{padding:0.5rem 1.25rem 0.75rem;}
+.d-title{font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--d-text);}
+.dark-stat{background:var(--dark-surf2);border-radius:12px;padding:0.85rem;flex:1;}
+.dark-stat .val{font-family:var(--mono);font-size:1.3rem;color:var(--d-text);}
+.dark-stat .lbl{font-size:0.68rem;color:var(--d-muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;}
+
+/* INPUT ROW */
+.input-row{display:flex;gap:0.5rem;}
+.input-row .form-group{flex:1;}
+</style>
+</head>
+<body>
+
+<div class="prototype-label">PawStay — Interactive Prototype</div>
+<div class="mode-bar">
+  <button class="mode-btn active" onclick="setMode('owner')">🐶 Pet Owner</button>
+  <button class="mode-btn" onclick="setMode('sitter')">🏠 Sitter</button>
+  <button class="mode-btn" onclick="setMode('admin')">⚙️ Admin</button>
+</div>
+
+<div class="device" id="device">
+
+  <!-- ===================== OWNER FLOW ===================== -->
+
+  <!-- OWNER HOME -->
+  <div class="screen active" id="scr-owner-home">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="app-nav">
+      <div class="nav-logo">Paw<span>Stay</span></div>
+      <div style="position:relative;">
+        <div class="nav-icon-btn">🔔</div>
+        <div class="notif-dot"></div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div style="padding:0 1.25rem 0.5rem;">
+        <div style="font-size:0.8rem;color:var(--bark-mid);">Good morning,</div>
+        <div style="font-family:var(--serif);font-size:1.4rem;font-weight:700;color:var(--bark);">Priya 👋</div>
+      </div>
+      <div class="hero-banner">
+        <h2>Luna needs a sitter?</h2>
+        <p>Find trusted pet sitters near you in minutes</p>
+        <button class="btn animate-up" onclick="go('owner-post-1')">Post a request</button>
+      </div>
+      <div class="section-head">
+        <div class="section-title">Your pets</div>
+        <div class="section-link" onclick="go('owner-addpet')">+ Add pet</div>
+      </div>
+      <div style="display:flex;gap:0.75rem;padding:0 1.25rem 1rem;overflow-x:auto;">
+        <div style="flex-shrink:0;background:white;border-radius:16px;padding:0.85rem;border:1px solid var(--stone);text-align:center;width:90px;cursor:pointer;" onclick="go('owner-post-1')">
+          <div style="font-size:2rem;margin-bottom:0.35rem;">🐱</div>
+          <div style="font-size:0.8rem;font-weight:500;color:var(--bark);">Luna</div>
+          <div style="font-size:0.68rem;color:var(--bark-mid);">Cat · 3 yrs</div>
+        </div>
+        <div style="flex-shrink:0;background:var(--amber-pale);border:1.5px dashed var(--amber-light);border-radius:16px;padding:0.85rem;text-align:center;width:90px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;" onclick="go('owner-addpet')">
+          <div style="font-size:1.5rem;color:var(--amber);margin-bottom:0.35rem;">+</div>
+          <div style="font-size:0.72rem;color:var(--amber);font-weight:500;">Add pet</div>
+        </div>
+      </div>
+      <div class="section-head">
+        <div class="section-title">Active bookings</div>
+        <div class="section-link">See all</div>
+      </div>
+      <div class="card" onclick="go('owner-booking-detail')" style="cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+          <div class="avatar avatar-md">🐱</div>
+          <div style="flex:1;">
+            <div style="font-weight:500;color:var(--bark);font-size:0.9rem;">Luna · Boarding</div>
+            <div style="font-size:0.78rem;color:var(--bark-mid);">with Sarah K. · Oct 18–20</div>
+          </div>
+          <span class="badge badge-blue">Active</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;">
+          <div style="font-size:1.5rem;">👩</div>
+          <div>
+            <div style="font-size:0.78rem;font-weight:500;color:var(--bark);">Sarah K.</div>
+            <div class="stars">★★★★★</div>
+          </div>
+          <div style="margin-left:auto;font-size:0.78rem;color:var(--bark-mid);">Last update: 2h ago</div>
+        </div>
+        <div style="background:var(--amber-pale);border-radius:10px;padding:0.6rem 0.75rem;font-size:0.78rem;color:var(--bark-mid);">
+          📸 "Luna had a great lunch and is napping now!" — Sarah
+        </div>
+      </div>
+      <div class="section-head" style="padding-bottom:0.5rem;"><div class="section-title">Nearby sitters</div></div>
+      <div class="map-placeholder">
+        <div class="map-pin" style="top:40%;left:45%;">📍</div>
+        <div class="map-pin" style="top:25%;left:60%;animation-delay:0.5s;">🏠</div>
+        <div class="map-pin" style="top:55%;left:30%;animation-delay:1s;">🏠</div>
+        <div class="map-overlay">
+          <div style="font-size:0.78rem;font-weight:500;color:var(--bark);">3 sitters within 2 mi</div>
+          <div class="btn btn-primary btn-sm" style="padding:0.35rem 0.85rem;font-size:0.75rem;" onclick="go('owner-browse')">Browse</div>
+        </div>
+      </div>
+      <div style="height:1rem;"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="bnav-item active"><div class="bnav-icon">🏠</div><div class="bnav-label">Home</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item" onclick="go('owner-browse')"><div class="bnav-icon">🔍</div><div class="bnav-label">Browse</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item" onclick="go('owner-post-1')"><div class="bnav-icon" style="font-size:1.8rem;color:var(--amber);margin-top:-12px;">⊕</div><div class="bnav-label" style="color:var(--amber);">Post</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label">Bookings</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item"><div class="bnav-icon">👤</div><div class="bnav-label">Profile</div><div class="bnav-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- OWNER BROWSE SITTERS -->
+  <div class="screen" id="scr-owner-browse">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="app-nav">
+      <button class="back-btn" onclick="go('owner-home')">← Back</button>
+      <div class="nav-logo" style="font-size:1rem;">Find a Sitter</div>
+      <div class="nav-icon-btn">🔍</div>
+    </div>
+    <div style="padding:0.5rem 1.25rem;display:flex;gap:0.5rem;flex-shrink:0;overflow-x:auto;">
+      <div class="chip amber">All services</div>
+      <div class="chip">Boarding</div>
+      <div class="chip">House sit</div>
+      <div class="chip">Drop-in</div>
+    </div>
+    <div class="scroll-area" style="padding-top:0.5rem;">
+      <div class="card" style="cursor:pointer;" onclick="go('owner-sitter-profile')">
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div class="avatar avatar-md">👩</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="font-weight:500;font-size:0.92rem;color:var(--bark);">Sarah K.</div>
+              <div style="font-family:var(--mono);font-size:0.88rem;color:var(--amber);font-weight:500;">$45/night</div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--bark-mid);margin:2px 0;">Newark, CA · 0.8 mi away</div>
+            <div class="stars">★★★★★ <span style="color:var(--bark-mid);font-size:0.72rem;">4.98 (142 reviews)</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.4rem;margin:0.75rem 0 0.6rem;flex-wrap:wrap;">
+          <span class="chip green">Available Oct 18–22</span>
+          <span class="chip">Boarding</span>
+          <span class="chip">Drop-in</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--bark-mid);font-weight:300;line-height:1.6;">"I have a cozy home with a big yard. Your pet will be treated like family!"</div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.85rem;">
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();go('owner-post-1')">Book now</button>
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();">Message</button>
+        </div>
+      </div>
+      <div class="card" style="cursor:pointer;">
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div class="avatar avatar-md">👨</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="font-weight:500;font-size:0.92rem;color:var(--bark);">Marco R.</div>
+              <div style="font-family:var(--mono);font-size:0.88rem;color:var(--amber);font-weight:500;">$50/night</div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--bark-mid);margin:2px 0;">Fremont, CA · 1.4 mi away</div>
+            <div class="stars">★★★★★ <span style="color:var(--bark-mid);font-size:0.72rem;">4.92 (89 reviews)</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.4rem;margin:0.75rem 0 0.6rem;flex-wrap:wrap;">
+          <span class="chip green">Available now</span>
+          <span class="chip">House sitting</span>
+          <span class="chip">Boarding</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--bark-mid);font-weight:300;line-height:1.6;">"Former vet tech with 5 years experience. Specialise in cats and anxious pets."</div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.85rem;">
+          <button class="btn btn-primary btn-sm" onclick="go('owner-post-1')">Book now</button>
+          <button class="btn btn-secondary btn-sm">Message</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div class="avatar avatar-md">👩</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="font-weight:500;font-size:0.92rem;color:var(--bark);">Sofia R.</div>
+              <div style="font-family:var(--mono);font-size:0.88rem;color:var(--amber);font-weight:500;">$38/night</div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--bark-mid);margin:2px 0;">San Jose, CA · 2.1 mi away</div>
+            <div class="stars">★★★★★ <span style="color:var(--bark-mid);font-size:0.72rem;">4.95 (203 reviews)</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.4rem;margin:0.75rem 0 0.6rem;flex-wrap:wrap;">
+          <span class="chip amber">On a job</span>
+          <span class="chip">Boarding</span>
+          <span class="chip">Daycare</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--bark-mid);font-weight:300;line-height:1.6;">"I treat every pet like my own. Daily photos and updates guaranteed."</div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.85rem;">
+          <button class="btn btn-secondary btn-sm" style="width:100%;">View profile</button>
+        </div>
+      </div>
+      <div style="height:1rem;"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="bnav-item" onclick="go('owner-home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Home</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item active"><div class="bnav-icon">🔍</div><div class="bnav-label">Browse</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item" onclick="go('owner-post-1')"><div class="bnav-icon" style="font-size:1.8rem;color:var(--amber);margin-top:-12px;">⊕</div><div class="bnav-label" style="color:var(--amber);">Post</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label">Bookings</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item"><div class="bnav-icon">👤</div><div class="bnav-label">Profile</div><div class="bnav-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- SITTER PROFILE -->
+  <div class="screen" id="scr-owner-sitter-profile">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="app-nav">
+      <button class="back-btn" onclick="go('owner-browse')">← Back</button>
+      <div></div>
+      <div class="nav-icon-btn">❤️</div>
+    </div>
+    <div class="scroll-area">
+      <div style="text-align:center;padding:0.5rem 1.25rem 1.25rem;">
+        <div class="avatar avatar-lg" style="margin:0 auto 0.75rem;width:72px;height:72px;font-size:2.2rem;">👩</div>
+        <div style="font-family:var(--serif);font-size:1.4rem;font-weight:700;color:var(--bark);">Sarah K.</div>
+        <div style="font-size:0.8rem;color:var(--bark-mid);margin:2px 0 0.4rem;">Newark, CA · 0.8 mi from you</div>
+        <div class="stars">★★★★★ <span style="color:var(--bark-mid);font-size:0.78rem;">4.98 · 142 reviews</span></div>
+        <div style="display:flex;gap:0.4rem;justify-content:center;margin-top:0.75rem;">
+          <span class="badge badge-green">✓ ID Verified</span>
+          <span class="badge badge-blue">✓ Background check</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.85rem;font-weight:500;color:var(--bark);margin-bottom:0.5rem;">About Sarah</div>
+        <div style="font-size:0.82rem;color:var(--bark-mid);line-height:1.7;font-weight:300;">"I have a cozy home with a big backyard in Newark. I've been caring for pets for 6 years — cats, dogs, rabbits and more. Your furry family member will get daily walks, playtime, and lots of cuddles!"</div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.85rem;font-weight:500;color:var(--bark);margin-bottom:0.85rem;">Services & pricing</div>
+        <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--stone);"><span style="font-size:0.82rem;color:var(--bark-mid);">Boarding (per night)</span><span style="font-family:var(--mono);font-size:0.88rem;color:var(--amber);">$45</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--stone);"><span style="font-size:0.82rem;color:var(--bark-mid);">Drop-in visit</span><span style="font-family:var(--mono);font-size:0.88rem;color:var(--amber);">$20</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.5rem 0;"><span style="font-size:0.82rem;color:var(--bark-mid);">Extra pet</span><span style="font-family:var(--mono);font-size:0.88rem;color:var(--amber);">+$10</span></div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.85rem;font-weight:500;color:var(--bark);margin-bottom:0.75rem;">Recent reviews</div>
+        <div style="padding-bottom:0.75rem;border-bottom:1px solid var(--stone);margin-bottom:0.75rem;">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.35rem;"><div style="font-size:1.2rem;">👩</div><div style="font-size:0.8rem;font-weight:500;color:var(--bark);">Priya M.</div><div class="stars" style="margin-left:auto;">★★★★★</div></div>
+          <div style="font-size:0.78rem;color:var(--bark-mid);font-style:italic;font-weight:300;">"Sarah was amazing with Luna. Photo updates every few hours. Will definitely book again!"</div>
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.35rem;"><div style="font-size:1.2rem;">👨</div><div style="font-size:0.8rem;font-weight:500;color:var(--bark);">James T.</div><div class="stars" style="margin-left:auto;">★★★★★</div></div>
+          <div style="font-size:0.78rem;color:var(--bark-mid);font-style:italic;font-weight:300;">"Both my cats loved staying with Sarah. Came home happy and well-fed."</div>
+        </div>
+      </div>
+      <div style="padding:0 1rem 1.5rem;">
+        <button class="btn btn-primary" onclick="go('owner-post-1')">Book Sarah →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST REQUEST STEP 1 -->
+  <div class="screen" id="scr-owner-post-1">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="app-nav">
+      <button class="back-btn" onclick="go('owner-home')">← Cancel</button>
+      <div style="font-size:0.9rem;font-weight:500;color:var(--bark);">Post a Request</div>
+      <div style="font-size:0.78rem;color:var(--bark-mid);">1 of 3</div>
+    </div>
+    <div style="padding:0.25rem 1.25rem 0.75rem;flex-shrink:0;">
+      <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+      <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+    </div>
+    <div class="scroll-area">
+      <div style="padding:0 1.25rem;">
+        <div style="font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--bark);margin-bottom:0.25rem;">Tell us about your pet</div>
+        <div style="font-size:0.8rem;color:var(--bark-mid);margin-bottom:1.25rem;font-weight:300;">We'll match you with the best sitters nearby</div>
+        <div class="form-group">
+          <label class="form-label">Which pet?</label>
+          <div style="display:flex;gap:0.75rem;">
+            <div style="flex:1;background:var(--amber-pale);border:2px solid var(--amber);border-radius:12px;padding:0.75rem;text-align:center;cursor:pointer;">
+              <div style="font-size:1.5rem;">🐱</div>
+              <div style="font-size:0.78rem;font-weight:500;color:var(--amber);">Luna</div>
+            </div>
+            <div style="flex:1;background:var(--stone);border:2px solid transparent;border-radius:12px;padding:0.75rem;text-align:center;cursor:pointer;">
+              <div style="font-size:1.5rem;">➕</div>
+              <div style="font-size:0.78rem;color:var(--bark-mid);">Add pet</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service type</label>
+          <select class="form-select">
+            <option>🏠 In-home boarding</option>
+            <option>🛋️ House sitting</option>
+            <option>🌅 Drop-in visit</option>
+            <option>🐕 Doggy daycare</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <div class="form-group">
+            <label class="form-label">Start date</label>
+            <input class="form-input" type="date" value="2025-10-18">
+          </div>
+          <div class="form-group">
+            <label class="form-label">End date</label>
+            <input class="form-input" type="date" value="2025-10-20">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Special instructions</label>
+          <textarea class="form-input" rows="3" style="resize:none;" placeholder="e.g. Luna eats twice a day, needs her anxiety blanket..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="go('owner-post-2')">Next: Location →</button>
+      </div>
+      <div style="height:1.5rem;"></div>
+    </div>
+  </div>
+
+  <!-- POST REQUEST STEP 2 -->
+  <div class="screen" id="scr-owner-post-2">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="app-nav">
+      <button class="back-btn" onclick="go('owner-post-1')">← Back</button>
+      <div style="font-size:0.9rem;font-weight:500;color:var(--bark);">Post a Request</div>
+      <div style="font-size:0.78rem;color:var(--bark-mid);">2 of 3</div>
+    </div>
+    <div style="padding:0.25rem 1.25rem 0.75rem;flex-shrink:0;">
+      <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+      <div class="step-indicator"><div class="step-dot"></div><div class="step-dot active"></div><div class="step-dot"></div></div>
+    </div>
+    <div class="scroll-area">
+      <div style="padding:0 1.25rem;">
+        <div style="font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--bark);margin-bottom:0.25rem;">Your location & budget</div>
+        <div style="font-size:0.8rem;color:var(--bark-mid);margin-bottom:1.25rem;font-weight:300;">Help us find the closest sitters to you</div>
+        <div class="form-group">
+          <label class="form-label">Your address</label>
+          <input class="form-input" type="text" value="6201 Lafayette Ave, Newark, CA">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Search radius</label>
+          <select class="form-select">
+            <option>Within 1 mile</option>
+            <option selected>Within 2 miles</option>
+            <option>Within 5 miles</option>
+            <option>Any distance</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max budget per night</label>
+          <div style="position:relative;">
+            <span style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--bark-mid);font-family:var(--mono);">$</span>
+            <input class="form-input" type="number" value="60" style="padding-left:1.75rem;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Additional preferences</label>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+            <div class="chip" style="cursor:pointer;background:var(--amber-pale);color:var(--amber);">🐾 Has pets</div>
+            <div class="chip" style="cursor:pointer;">🏡 Has yard</div>
+            <div class="chip" style="cursor:pointer;background:var(--amber-pale);color:var(--amber);">📸 Photo updates</div>
+            <div class="chip" style="cursor:pointer;">🚗 Pet transport</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="go('owner-post-3')">Next: Review →</button>
+        <div style="height:0.75rem;"></div>
+        <button class="btn btn-secondary" onclick="go('owner-post-1')">Back</button>
+      </div>
+      <div style="height:1.5rem;"></div>
+    </div>
+  </div>
+
+  <!-- POST REQUEST STEP 3 / REVIEW -->
+  <div class="screen" id="scr-owner-post-3">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="app-nav">
+      <button class="back-btn" onclick="go('owner-post-2')">← Back</button>
+      <div style="font-size:0.9rem;font-weight:500;color:var(--bark);">Review & Post</div>
+      <div style="font-size:0.78rem;color:var(--bark-mid);">3 of 3</div>
+    </div>
+    <div style="padding:0.25rem 1.25rem 0.75rem;flex-shrink:0;">
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="step-indicator"><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot active"></div></div>
+    </div>
+    <div class="scroll-area">
+      <div style="padding:0 1.25rem;">
+        <div style="font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--bark);margin-bottom:0.25rem;">Looks good! 🐾</div>
+        <div style="font-size:0.8rem;color:var(--bark-mid);margin-bottom:1.25rem;font-weight:300;">Review your request before posting</div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.8rem;font-weight:500;color:var(--bark-mid);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem;">Request summary</div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--stone);"><span style="font-size:0.82rem;color:var(--bark-mid);">Pet</span><span style="font-size:0.82rem;font-weight:500;color:var(--bark);">🐱 Luna (Cat, 3 yrs)</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--stone);"><span style="font-size:0.82rem;color:var(--bark-mid);">Service</span><span style="font-size:0.82rem;font-weight:500;color:var(--bark);">🏠 In-home boarding</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--stone);"><span style="font-size:0.82rem;color:var(--bark-mid);">Dates</span><span style="font-size:0.82rem;font-weight:500;color:var(--bark);">Oct 18–20 (2 nights)</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--stone);"><span style="font-size:0.82rem;color:var(--bark-mid);">Location</span><span style="font-size:0.82rem;font-weight:500;color:var(--bark);">Newark, CA</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;"><span style="font-size:0.82rem;color:var(--bark-mid);">Max budget</span><span style="font-family:var(--mono);font-size:0.88rem;color:var(--amber);">$60/night</span></div>
+      </div>
+      <div class="card" style="background:var(--amber-pale);border:1px solid rgba(232,130,58,0.2);">
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+          <div style="font-size:1.5rem;">💰</div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:500;color:var(--bark);">Estimated total</div>
+            <div style="font-size:0.72rem;color:var(--bark-mid);">Based on avg. sitter rate in your area</div>
+          </div>
+          <div style="margin-left:auto;font-family:var(--mono);font-size:1.2rem;font-weight:500;color:var(--amber);">$90</div>
+        </div>
+      </div>
+      <div style="padding:0 1.25rem;">
+        <button class="btn btn-primary" onclick="go('owner-posted')">🐾 Post request</button>
+        <div style="font-size:0.72rem;color:var(--bark-mid);text-align:center;margin-top:0.75rem;">Sitters in your area will be notified immediately</div>
+      </div>
+      <div style="height:1.5rem;"></div>
+    </div>
+  </div>
+
+  <!-- POSTED SUCCESS -->
+  <div class="screen" id="scr-owner-posted">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="scroll-area">
+      <div class="success-screen">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">Request posted!</div>
+        <div class="success-sub">Your request is now live. Sitters near you are being notified. You'll get responses within minutes!</div>
+        <div style="background:var(--stone);border-radius:16px;padding:1rem;width:100%;margin-bottom:1.5rem;">
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--sage);"></div>
+            <div style="font-size:0.8rem;color:var(--bark);">Sarah K. viewed your request</div>
+            <div style="margin-left:auto;font-size:0.7rem;color:var(--bark-mid);">just now</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.6rem;">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--amber);"></div>
+            <div style="font-size:0.8rem;color:var(--bark);">2 sitters nearby are active</div>
+            <div style="margin-left:auto;font-size:0.7rem;color:var(--bark-mid);">now</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="go('owner-home')">Back to home</button>
+        <div style="height:0.75rem;"></div>
+        <button class="btn btn-secondary" style="width:100%;" onclick="go('owner-browse')">Browse sitters now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKING DETAIL -->
+  <div class="screen" id="scr-owner-booking-detail">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="app-nav"><button class="back-btn" onclick="go('owner-home')">← Back</button><div style="font-size:0.9rem;font-weight:500;color:var(--bark);">Booking #4021</div><div></div></div>
+    <div class="scroll-area">
+      <div class="card" style="margin-top:0.75rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+          <div class="avatar avatar-md">👩</div>
+          <div><div style="font-weight:500;color:var(--bark);">Sarah K.</div><div class="stars">★★★★★ 4.98</div></div>
+          <span class="badge badge-blue" style="margin-left:auto;">Active</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div style="background:var(--stone);border-radius:10px;padding:0.65rem;"><div style="font-size:0.68rem;color:var(--bark-mid);text-transform:uppercase;letter-spacing:0.05em;">Pet</div><div style="font-size:0.85rem;font-weight:500;color:var(--bark);margin-top:2px;">🐱 Luna</div></div>
+          <div style="background:var(--stone);border-radius:10px;padding:0.65rem;"><div style="font-size:0.68rem;color:var(--bark-mid);text-transform:uppercase;letter-spacing:0.05em;">Service</div><div style="font-size:0.85rem;font-weight:500;color:var(--bark);margin-top:2px;">Boarding</div></div>
+          <div style="background:var(--stone);border-radius:10px;padding:0.65rem;"><div style="font-size:0.68rem;color:var(--bark-mid);text-transform:uppercase;letter-spacing:0.05em;">Dates</div><div style="font-size:0.85rem;font-weight:500;color:var(--bark);margin-top:2px;">Oct 18–20</div></div>
+          <div style="background:var(--amber-pale);border-radius:10px;padding:0.65rem;"><div style="font-size:0.68rem;color:var(--bark-mid);text-transform:uppercase;letter-spacing:0.05em;">Total</div><div style="font-family:var(--mono);font-size:0.92rem;font-weight:500;color:var(--amber);margin-top:2px;">$90</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.85rem;font-weight:500;color:var(--bark);margin-bottom:0.85rem;">📸 Updates from Sarah</div>
+        <div style="background:var(--stone);border-radius:12px;padding:0.75rem;margin-bottom:0.6rem;"><div style="font-size:0.72rem;color:var(--bark-mid);margin-bottom:0.3rem;">Today, 11:30 AM</div><div style="font-size:0.82rem;color:var(--bark);font-weight:300;">"Luna had breakfast and went for a little explore in the yard 🐾"</div></div>
+        <div style="background:var(--stone);border-radius:12px;padding:0.75rem;"><div style="font-size:0.72rem;color:var(--bark-mid);margin-bottom:0.3rem;">Today, 9:15 AM</div><div style="font-size:0.82rem;color:var(--bark);font-weight:300;">"Good morning! Luna settled in great last night, slept on my bed 😸"</div></div>
+      </div>
+      <div style="padding:0 1rem 1.5rem;"><button class="btn btn-primary">💬 Message Sarah</button></div>
+    </div>
+  </div>
+
+  <!-- ADD PET -->
+  <div class="screen" id="scr-owner-addpet">
+    <div class="status-bar"><span class="status-time">9:41</span><span class="status-icons">●●● 5G 🔋</span></div>
+    <div class="app-nav"><button class="back-btn" onclick="go('owner-home')">← Back</button><div style="font-size:0.9rem;font-weight:500;color:var(--bark);">Add a Pet</div><div></div></div>
+    <div class="scroll-area" style="padding:0.75rem 1.25rem;">
+      <div style="font-size:0.8rem;color:var(--bark-mid);margin-bottom:1.25rem;font-weight:300;">Tell us about your furry family member</div>
+      <div class="form-group">
+        <label class="form-label">Pet name</label>
+        <input class="form-input" type="text" placeholder="e.g. Biscuit">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Animal type</label>
+        <select class="form-select"><option>🐕 Dog</option><option>🐱 Cat</option><option>🐰 Rabbit</option><option>🐦 Bird</option><option>Other</option></select>
+      </div>
+      <div class="input-row">
+        <div class="form-group"><label class="form-label">Breed</label><input class="form-input" type="text" placeholder="Mixed"></div>
+        <div class="form-group"><label class="form-label">Age</label><input class="form-input" type="number" placeholder="3"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Weight (lbs)</label><input class="form-input" type="number" placeholder="10"></div>
+      <div class="form-group"><label class="form-label">Special needs or notes</label><textarea class="form-input" rows="3" style="resize:none;" placeholder="Allergies, medications, routines..."></textarea></div>
+      <button class="btn btn-primary" onclick="go('owner-home')">Save pet profile</button>
+    </div>
+  </div>
+
+  <!-- ===================== SITTER FLOW ===================== -->
+
+  <!-- SITTER HOME -->
+  <div class="screen dark-screen" id="scr-sitter-home">
+    <div class="status-bar" style="background:var(--dark);"><span class="status-time" style="color:var(--d-text);">9:41</span><span class="status-icons" style="color:var(--d-text);">●●● 5G 🔋</span></div>
+    <div class="app-nav" style="background:var(--dark-surf);border-bottom:1px solid var(--d-border);">
+      <div class="nav-logo" style="color:var(--d-text);">Paw<span style="color:var(--amber);">Stay</span></div>
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <div style="background:var(--sage-dim);border-radius:50px;padding:3px 10px;font-size:0.72rem;color:#4ADE80;font-weight:500;">● Online</div>
+        <div class="nav-icon-btn" style="background:var(--dark-surf2);">🔔</div>
+      </div>
+    </div>
+    <div class="scroll-area" style="background:var(--dark);">
+      <div style="padding:0.75rem 1.25rem 0.5rem;">
+        <div style="font-size:0.78rem;color:var(--d-muted);">Welcome back,</div>
+        <div style="font-family:var(--serif);font-size:1.3rem;font-weight:700;color:var(--d-text);">Sarah K. 🐾</div>
+      </div>
+      <div style="display:flex;gap:0.75rem;padding:0.5rem 1.25rem 0.75rem;">
+        <div class="dark-stat"><div class="val">$1,240</div><div class="lbl">Earned (MTD)</div></div>
+        <div class="dark-stat"><div class="val">142</div><div class="lbl">Total jobs</div></div>
+        <div class="dark-stat"><div class="val">4.98⭐</div><div class="lbl">Rating</div></div>
+      </div>
+      <div class="d-section"><div class="d-title">New requests nearby</div></div>
+      <div class="dark-card" style="cursor:pointer;" onclick="go('sitter-job-detail')">
+        <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.75rem;">
+          <div class="avatar avatar-md" style="background:rgba(232,130,58,0.15);">🐱</div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-weight:500;font-size:0.9rem;color:var(--d-text);">Luna — Cat, 3 yrs</div>
+              <div style="font-family:var(--mono);font-size:0.92rem;color:var(--amber);">$90</div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--d-muted);margin-top:2px;">by Priya M. · 0.8 mi away · posted 2m ago</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+          <span class="chip">🏠 Boarding</span>
+          <span class="chip">Oct 18–20</span>
+          <span class="chip">2 nights</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--d-muted);line-height:1.6;font-weight:300;margin-bottom:0.85rem;">"Luna eats twice a day (wet food), needs her anxiety blanket at night. Very friendly!"</div>
+        <div style="display:flex;gap:0.6rem;">
+          <button class="btn btn-primary btn-sm" style="flex:2;" onclick="event.stopPropagation();go('sitter-accepted')">Accept job</button>
+          <button class="btn btn-secondary btn-sm" style="flex:1;background:var(--dark-surf2);color:var(--d-muted);" onclick="event.stopPropagation();">Pass</button>
+        </div>
+      </div>
+      <div class="dark-card" style="cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.75rem;">
+          <div class="avatar avatar-md" style="background:rgba(96,165,250,0.1);">🐰</div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-weight:500;font-size:0.9rem;color:var(--d-text);">Pepper — Rabbit, 2 yrs</div>
+              <div style="font-family:var(--mono);font-size:0.92rem;color:var(--amber);">$36</div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--d-muted);margin-top:2px;">by Alice W. · 1.2 mi away · posted 15m ago</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+          <span class="chip">🌅 Drop-in</span>
+          <span class="chip">Oct 19</span>
+          <span class="chip">2 visits</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--d-muted);font-weight:300;margin-bottom:0.85rem;">"Just needs feeding and fresh water twice a day. Very easy!"</div>
+        <div style="display:flex;gap:0.6rem;">
+          <button class="btn btn-primary btn-sm" style="flex:2;" onclick="go('sitter-accepted')">Accept job</button>
+          <button class="btn btn-secondary btn-sm" style="flex:1;background:var(--dark-surf2);color:var(--d-muted);">Pass</button>
+        </div>
+      </div>
+      <div class="d-section" style="margin-top:0.25rem;"><div class="d-title">Active jobs</div></div>
+      <div class="dark-card">
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <div class="avatar avatar-md" style="background:rgba(74,222,128,0.1);">🐕</div>
+          <div style="flex:1;">
+            <div style="font-weight:500;font-size:0.9rem;color:var(--d-text);">Max — Dog · Daycare</div>
+            <div style="font-size:0.75rem;color:var(--d-muted);">Ryan O. · Today</div>
+          </div>
+          <span class="badge badge-green">In progress</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:0.85rem;background:var(--dark-surf2);color:var(--d-muted);width:100%;">Send update 📸</button>
+      </div>
+      <div style="height:1rem;"></div>
+    </div>
+    <div class="bottom-nav" style="background:var(--dark-surf);border-top:1px solid var(--d-border);">
+      <div class="bnav-item active"><div class="bnav-icon">🏠</div><div class="bnav-label" style="color:var(--amber);">Home</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label" style="color:var(--d-muted);">Jobs</div></div>
+      <div class="bnav-item"><div class="bnav-icon">💬</div><div class="bnav-label" style="color:var(--d-muted);">Messages</div></div>
+      <div class="bnav-item"><div class="bnav-icon">💰</div><div class="bnav-label" style="color:var(--d-muted);">Earnings</div></div>
+      <div class="bnav-item"><div class="bnav-icon">👤</div><div class="bnav-label" style="color:var(--d-muted);">Profile</div></div>
+    </div>
+  </div>
+
+  <!-- SITTER JOB DETAIL -->
+  <div class="screen dark-screen" id="scr-sitter-job-detail">
+    <div class="status-bar" style="background:var(--dark);"><span class="status-time" style="color:var(--d-text);">9:41</span><span class="status-icons" style="color:var(--d-text);">●●● 5G 🔋</span></div>
+    <div class="app-nav" style="background:var(--dark-surf);border-bottom:1px solid var(--d-border);">
+      <button class="back-btn" style="color:var(--d-muted);" onclick="go('sitter-home')">← Back</button>
+      <div style="font-size:0.9rem;font-weight:500;color:var(--d-text);">Job Details</div>
+      <div></div>
+    </div>
+    <div class="scroll-area" style="background:var(--dark);">
+      <div style="padding:0.75rem 1.25rem;text-align:center;">
+        <div class="avatar" style="width:64px;height:64px;font-size:2rem;margin:0 auto 0.75rem;background:rgba(232,130,58,0.15);">🐱</div>
+        <div style="font-family:var(--serif);font-size:1.3rem;font-weight:700;color:var(--d-text);">Luna</div>
+        <div style="font-size:0.8rem;color:var(--d-muted);">Cat · 3 years old · ~8 lbs</div>
+        <div style="font-family:var(--mono);font-size:1.4rem;color:var(--amber);margin-top:0.5rem;">$90 total</div>
+        <div style="font-size:0.72rem;color:var(--d-muted);">for 2 nights boarding</div>
+      </div>
+      <div class="dark-card">
+        <div style="font-size:0.82rem;font-weight:500;color:var(--d-text);margin-bottom:0.75rem;">📋 Job details</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+          <div style="background:var(--dark-surf2);border-radius:10px;padding:0.65rem;"><div style="font-size:0.65rem;color:var(--d-muted);text-transform:uppercase;letter-spacing:0.05em;">Service</div><div style="font-size:0.82rem;color:var(--d-text);margin-top:3px;">🏠 Boarding</div></div>
+          <div style="background:var(--dark-surf2);border-radius:10px;padding:0.65rem;"><div style="font-size:0.65rem;color:var(--d-muted);text-transform:uppercase;letter-spacing:0.05em;">Dates</div><div style="font-size:0.82rem;color:var(--d-text);margin-top:3px;">Oct 18–20</div></div>
+          <div style="background:var(--dark-surf2);border-radius:10px;padding:0.65rem;"><div style="font-size:0.65rem;color:var(--d-muted);text-transform:uppercase;letter-spacing:0.05em;">Location</div><div style="font-size:0.82rem;color:var(--d-text);margin-top:3px;">0.8 mi away</div></div>
+          <div style="background:rgba(232,130,58,0.1);border-radius:10px;padding:0.65rem;border:1px solid rgba(232,130,58,0.2);"><div style="font-size:0.65rem;color:var(--d-muted);text-transform:uppercase;letter-spacing:0.05em;">Your earnings</div><div style="font-family:var(--mono);font-size:0.92rem;color:var(--amber);margin-top:3px;">$76.50</div></div>
+        </div>
+      </div>
+      <div class="dark-card">
+        <div style="font-size:0.82rem;font-weight:500;color:var(--d-text);margin-bottom:0.75rem;">🐾 About Luna</div>
+        <div style="font-size:0.82rem;color:var(--d-muted);line-height:1.7;font-weight:300;margin-bottom:0.85rem;">"Luna eats twice a day (wet food only). She needs her anxiety blanket at night. Very friendly and loves cuddles — just shy at first!"</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span class="chip">🌿 No allergies</span>
+          <span class="chip">💊 No medications</span>
+          <span class="chip">🏠 Indoor only</span>
+        </div>
+      </div>
+      <div class="dark-card">
+        <div style="font-size:0.82rem;font-weight:500;color:var(--d-text);margin-bottom:0.5rem;">👤 Owner: Priya M.</div>
+        <div style="font-size:0.78rem;color:var(--d-muted);">Member since Mar 2024 · 8 bookings · ⭐ Great reviews</div>
+      </div>
+      <div style="padding:0 1rem 1.5rem;display:flex;flex-direction:column;gap:0.6rem;">
+        <button class="btn btn-primary" onclick="go('sitter-accepted')">✓ Accept this job</button>
+        <button class="btn" style="background:var(--dark-surf);color:var(--d-muted);border:1px solid var(--d-border);" onclick="go('sitter-home')">Pass on this one</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SITTER ACCEPTED -->
+  <div class="screen dark-screen" id="scr-sitter-accepted">
+    <div class="status-bar" style="background:var(--dark);"><span class="status-time" style="color:var(--d-text);">9:41</span><span class="status-icons" style="color:var(--d-text);">●●● 5G 🔋</span></div>
+    <div class="scroll-area" style="background:var(--dark);">
+      <div class="success-screen" style="background:var(--dark);">
+        <div class="success-icon">🐾</div>
+        <div class="success-title" style="color:var(--d-text);">Job accepted!</div>
+        <div class="success-sub" style="color:var(--d-muted);">You've accepted Luna's boarding request. Priya has been notified and will confirm shortly.</div>
+        <div style="background:var(--dark-surf);border:1px solid var(--d-border);border-radius:16px;padding:1rem;width:100%;margin-bottom:1.5rem;text-align:left;">
+          <div style="font-size:0.78rem;color:var(--d-muted);margin-bottom:0.5rem;">Your earnings for this job</div>
+          <div style="font-family:var(--mono);font-size:2rem;color:var(--amber);">$76.50</div>
+          <div style="font-size:0.72rem;color:var(--d-muted);margin-top:2px;">after platform fee · paid within 24h of job end</div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="go('sitter-home')">Back to jobs</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN FLOW ===================== -->
+
+  <!-- ADMIN DASHBOARD -->
+  <div class="screen dark-screen" id="scr-admin-home">
+    <div class="status-bar" style="background:var(--dark);"><span class="status-time" style="color:var(--d-text);">9:41</span><span class="status-icons" style="color:var(--d-text);">●●● 5G 🔋</span></div>
+    <div class="app-nav" style="background:var(--dark-surf);border-bottom:1px solid var(--d-border);">
+      <div class="nav-logo" style="color:var(--d-text);font-size:0.9rem;">Paw<span style="color:var(--amber);">Stay</span> <span style="color:var(--d-muted);font-weight:300;font-family:var(--sans);font-size:0.75rem;">Admin</span></div>
+      <div style="display:flex;gap:0.5rem;">
+        <div class="nav-icon-btn" style="background:var(--dark-surf2);">⚙️</div>
+      </div>
+    </div>
+    <div class="scroll-area" style="background:var(--dark);">
+      <div style="padding:0.75rem 1.25rem 0.5rem;">
+        <div style="font-size:0.78rem;color:var(--d-muted);">Good morning,</div>
+        <div style="font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--d-text);">Dashboard</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;padding:0 1.25rem 0.75rem;">
+        <div class="dark-stat"><div class="val">$18.4k</div><div class="lbl">Revenue MTD</div></div>
+        <div class="dark-stat"><div class="val">1,284</div><div class="lbl">Bookings</div></div>
+        <div class="dark-stat"><div class="val">847</div><div class="lbl">Active sitters</div></div>
+        <div class="dark-stat" style="background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.15);"><div class="val" style="color:var(--red);">7</div><div class="lbl">Needs review</div></div>
+      </div>
+      <div class="d-section" style="padding-bottom:0.5rem;"><div class="d-title">⚠️ Needs attention</div></div>
+      <div class="dark-card" style="border-color:rgba(252,211,77,0.2);background:rgba(252,211,77,0.05);cursor:pointer;" onclick="go('admin-sitter-review')">
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <div style="font-size:1.4rem;">⏳</div>
+          <div style="flex:1;"><div style="font-size:0.85rem;color:var(--d-text);font-weight:500;">3 sitter applications pending</div><div style="font-size:0.72rem;color:var(--d-muted);">Amelia T., Liam P., Nadia C.</div></div>
+          <span class="badge badge-amber">Review →</span>
+        </div>
+      </div>
+      <div class="dark-card" style="border-color:rgba(248,113,113,0.2);background:rgba(248,113,113,0.05);cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <div style="font-size:1.4rem;">⚡</div>
+          <div style="flex:1;"><div style="font-size:0.85rem;color:var(--d-text);font-weight:500;">2 active disputes</div><div style="font-size:0.72rem;color:var(--d-muted);">Booking #4017, #4009</div></div>
+          <span class="badge badge-red">Urgent →</span>
+        </div>
+      </div>
+      <div class="d-section" style="padding-bottom:0.5rem;"><div class="d-title">Recent bookings</div></div>
+      <div class="dark-card" style="padding:0.75rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--d-border);">
+          <div style="display:flex;align-items:center;gap:0.5rem;"><div style="font-size:1.1rem;">🐱</div><div><div style="font-size:0.8rem;color:var(--d-text);">Luna · Priya M.</div><div style="font-size:0.7rem;color:var(--d-muted);">Boarding · Oct 18–20</div></div></div>
+          <div style="text-align:right;"><div style="font-family:var(--mono);font-size:0.82rem;color:var(--amber);">$90</div><span class="badge badge-green" style="font-size:0.65rem;">Active</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--d-border);">
+          <div style="display:flex;align-items:center;gap:0.5rem;"><div style="font-size:1.1rem;">🐶</div><div><div style="font-size:0.8rem;color:var(--d-text);">Biscuit · James T.</div><div style="font-size:0.7rem;color:var(--d-muted);">House sit · Oct 22–25</div></div></div>
+          <div style="text-align:right;"><div style="font-family:var(--mono);font-size:0.82rem;color:var(--amber);">$200</div><span class="badge badge-amber" style="font-size:0.65rem;">Pending</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;">
+          <div style="display:flex;align-items:center;gap:0.5rem;"><div style="font-size:1.1rem;">🐦</div><div><div style="font-size:0.8rem;color:var(--d-text);">Kiwi · Dana L.</div><div style="font-size:0.7rem;color:var(--d-muted);">Boarding · Oct 15–18</div></div></div>
+          <div style="text-align:right;"><div style="font-family:var(--mono);font-size:0.82rem;color:var(--amber);">$105</div><span class="badge badge-red" style="font-size:0.65rem;">Dispute</span></div>
+        </div>
+      </div>
+      <div class="d-section" style="padding-bottom:0.5rem;"><div class="d-title">💰 Pricing (live)</div></div>
+      <div class="dark-card" style="cursor:pointer;" onclick="go('admin-pricing')">
+        <div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--d-border);"><span style="font-size:0.8rem;color:var(--d-muted);">Boarding (base)</span><span style="font-family:var(--mono);font-size:0.82rem;color:var(--amber);">$35/night</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--d-border);"><span style="font-size:0.8rem;color:var(--d-muted);">House sitting (base)</span><span style="font-family:var(--mono);font-size:0.82rem;color:var(--amber);">$50/night</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.4rem 0;"><span style="font-size:0.8rem;color:var(--d-muted);">Platform commission</span><span style="font-family:var(--mono);font-size:0.82rem;color:var(--amber);">15%</span></div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:0.75rem;background:var(--dark-surf2);color:var(--d-muted);border:1px solid var(--d-border);width:100%;" onclick="event.stopPropagation();go('admin-pricing')">Edit pricing →</button>
+      </div>
+      <div style="height:1rem;"></div>
+    </div>
+    <div class="bottom-nav" style="background:var(--dark-surf);border-top:1px solid var(--d-border);">
+      <div class="bnav-item active"><div class="bnav-icon">📊</div><div class="bnav-label" style="color:var(--amber);">Dashboard</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item" onclick="go('admin-sitter-review')"><div class="bnav-icon">🏠</div><div class="bnav-label" style="color:var(--d-muted);">Sitters</div></div>
+      <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label" style="color:var(--d-muted);">Bookings</div></div>
+      <div class="bnav-item" onclick="go('admin-pricing')"><div class="bnav-icon">💰</div><div class="bnav-label" style="color:var(--d-muted);">Pricing</div></div>
+      <div class="bnav-item"><div class="bnav-icon">⚙️</div><div class="bnav-label" style="color:var(--d-muted);">Settings</div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN SITTER REVIEW -->
+  <div class="screen dark-screen" id="scr-admin-sitter-review">
+    <div class="status-bar" style="background:var(--dark);"><span class="status-time" style="color:var(--d-text);">9:41</span><span class="status-icons" style="color:var(--d-text);">●●● 5G 🔋</span></div>
+    <div class="app-nav" style="background:var(--dark-surf);border-bottom:1px solid var(--d-border);">
+      <button class="back-btn" style="color:var(--d-muted);" onclick="go('admin-home')">← Back</button>
+      <div style="font-size:0.9rem;font-weight:500;color:var(--d-text);">Sitter Applications</div>
+      <div></div>
+    </div>
+    <div class="scroll-area" style="background:var(--dark);">
+      <div style="padding:0.75rem 1.25rem 0.5rem;font-size:0.8rem;color:var(--d-muted);">3 applications pending your review</div>
+      <div class="dark-card" id="sitter-card-amelia">
+        <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">
+          <div class="avatar avatar-md" style="background:rgba(232,130,58,0.1);">👩</div>
+          <div style="flex:1;"><div style="font-weight:500;color:var(--d-text);">Amelia Torres</div><div style="font-size:0.75rem;color:var(--d-muted);">Newark, CA · Applied Oct 17</div></div>
+          <span class="badge badge-green">ID ✓</span>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <span class="chip">🏠 Boarding</span>
+          <span class="chip">🌅 Drop-in</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="approveSitter('amelia')">✓ Approve</button>
+          <button class="btn btn-sm" style="flex:1;background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,0.2);">✗ Reject</button>
+        </div>
+      </div>
+      <div class="dark-card" id="sitter-card-liam">
+        <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">
+          <div class="avatar avatar-md" style="background:rgba(96,165,250,0.1);">👨</div>
+          <div style="flex:1;"><div style="font-weight:500;color:var(--d-text);">Liam Park</div><div style="font-size:0.75rem;color:var(--d-muted);">Fremont, CA · Applied Oct 16</div></div>
+          <span class="badge badge-amber">ID Pending</span>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <span class="chip">🛋️ House sitting</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn btn-primary btn-sm" style="flex:1;background:var(--dark-surf2);color:var(--d-muted);border:1px solid var(--d-border);">Review ID docs</button>
+        </div>
+      </div>
+      <div class="dark-card" id="sitter-card-nadia">
+        <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">
+          <div class="avatar avatar-md" style="background:rgba(74,222,128,0.1);">👩</div>
+          <div style="flex:1;"><div style="font-weight:500;color:var(--d-text);">Nadia Chen</div><div style="font-size:0.75rem;color:var(--d-muted);">San Jose, CA · Applied Oct 15</div></div>
+          <span class="badge badge-green">ID ✓</span>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <span class="chip">🏠 Boarding</span>
+          <span class="chip">🛋️ House sitting</span>
+          <span class="chip">🌅 Drop-in</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="approveSitter('nadia')">✓ Approve</button>
+          <button class="btn btn-sm" style="flex:1;background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,0.2);">✗ Reject</button>
+        </div>
+      </div>
+      <div style="height:1rem;"></div>
+    </div>
+    <div class="bottom-nav" style="background:var(--dark-surf);border-top:1px solid var(--d-border);">
+      <div class="bnav-item" onclick="go('admin-home')"><div class="bnav-icon">📊</div><div class="bnav-label" style="color:var(--d-muted);">Dashboard</div></div>
+      <div class="bnav-item active"><div class="bnav-icon">🏠</div><div class="bnav-label" style="color:var(--amber);">Sitters</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label" style="color:var(--d-muted);">Bookings</div></div>
+      <div class="bnav-item" onclick="go('admin-pricing')"><div class="bnav-icon">💰</div><div class="bnav-label" style="color:var(--d-muted);">Pricing</div></div>
+      <div class="bnav-item"><div class="bnav-icon">⚙️</div><div class="bnav-label" style="color:var(--d-muted);">Settings</div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN PRICING -->
+  <div class="screen dark-screen" id="scr-admin-pricing">
+    <div class="status-bar" style="background:var(--dark);"><span class="status-time" style="color:var(--d-text);">9:41</span><span class="status-icons" style="color:var(--d-text);">●●● 5G 🔋</span></div>
+    <div class="app-nav" style="background:var(--dark-surf);border-bottom:1px solid var(--d-border);">
+      <button class="back-btn" style="color:var(--d-muted);" onclick="go('admin-home')">← Back</button>
+      <div style="font-size:0.9rem;font-weight:500;color:var(--d-text);">Pricing & Rates</div>
+      <div></div>
+    </div>
+    <div class="scroll-area" style="background:var(--dark);">
+      <div style="padding:0.75rem 1.25rem 0.25rem;font-size:0.78rem;color:var(--d-muted);">Changes apply to all new bookings immediately.</div>
+      <div class="d-section" style="padding-bottom:0.25rem;"><div class="d-title" style="font-size:0.9rem;">Service rates</div></div>
+      <div class="dark-card">
+        <div style="margin-bottom:0.85rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;"><span style="font-size:0.85rem;color:var(--d-text);">🏠 Boarding (per night)</span></div>
+          <div style="display:flex;gap:0.5rem;">
+            <div style="flex:1;"><div style="font-size:0.7rem;color:var(--d-muted);margin-bottom:4px;">Min</div><div style="position:relative;"><span style="position:absolute;left:0.6rem;top:50%;transform:translateY(-50%);color:var(--d-muted);font-family:var(--mono);font-size:0.8rem;">$</span><input type="number" value="35" style="width:100%;background:var(--dark-surf2);border:1px solid var(--d-border);border-radius:8px;padding:0.5rem 0.5rem 0.5rem 1.4rem;font-family:var(--mono);font-size:0.85rem;color:var(--d-text);outline:none;"></div></div>
+            <div style="flex:1;"><div style="font-size:0.7rem;color:var(--d-muted);margin-bottom:4px;">Max</div><div style="position:relative;"><span style="position:absolute;left:0.6rem;top:50%;transform:translateY(-50%);color:var(--d-muted);font-family:var(--mono);font-size:0.8rem;">$</span><input type="number" value="80" style="width:100%;background:var(--dark-surf2);border:1px solid var(--d-border);border-radius:8px;padding:0.5rem 0.5rem 0.5rem 1.4rem;font-family:var(--mono);font-size:0.85rem;color:var(--d-text);outline:none;"></div></div>
+          </div>
+        </div>
+        <div style="margin-bottom:0.85rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;"><span style="font-size:0.85rem;color:var(--d-text);">🛋️ House sitting (per night)</span></div>
+          <div style="display:flex;gap:0.5rem;">
+            <div style="flex:1;"><div style="font-size:0.7rem;color:var(--d-muted);margin-bottom:4px;">Min</div><div style="position:relative;"><span style="position:absolute;left:0.6rem;top:50%;transform:translateY(-50%);color:var(--d-muted);font-family:var(--mono);font-size:0.8rem;">$</span><input type="number" value="50" style="width:100%;background:var(--dark-surf2);border:1px solid var(--d-border);border-radius:8px;padding:0.5rem 0.5rem 0.5rem 1.4rem;font-family:var(--mono);font-size:0.85rem;color:var(--d-text);outline:none;"></div></div>
+            <div style="flex:1;"><div style="font-size:0.7rem;color:var(--d-muted);margin-bottom:4px;">Max</div><div style="position:relative;"><span style="position:absolute;left:0.6rem;top:50%;transform:translateY(-50%);color:var(--d-muted);font-family:var(--mono);font-size:0.8rem;">$</span><input type="number" value="100" style="width:100%;background:var(--dark-surf2);border:1px solid var(--d-border);border-radius:8px;padding:0.5rem 0.5rem 0.5rem 1.4rem;font-family:var(--mono);font-size:0.85rem;color:var(--d-text);outline:none;"></div></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.85rem;color:var(--d-text);margin-bottom:0.5rem;">🌅 Drop-in (per visit)</div>
+          <div style="display:flex;gap:0.5rem;">
+            <div style="flex:1;"><div style="font-size:0.7rem;color:var(--d-muted);margin-bottom:4px;">Min</div><div style="position:relative;"><span style="position:absolute;left:0.6rem;top:50%;transform:translateY(-50%);color:var(--d-muted);font-family:var(--mono);font-size:0.8rem;">$</span><input type="number" value="18" style="width:100%;background:var(--dark-surf2);border:1px solid var(--d-border);border-radius:8px;padding:0.5rem 0.5rem 0.5rem 1.4rem;font-family:var(--mono);font-size:0.85rem;color:var(--d-text);outline:none;"></div></div>
+            <div style="flex:1;"><div style="font-size:0.7rem;color:var(--d-muted);margin-bottom:4px;">Max</div><div style="position:relative;"><span style="position:absolute;left:0.6rem;top:50%;transform:translateY(-50%);color:var(--d-muted);font-family:var(--mono);font-size:0.8rem;">$</span><input type="number" value="35" style="width:100%;background:var(--dark-surf2);border:1px solid var(--d-border);border-radius:8px;padding:0.5rem 0.5rem 0.5rem 1.4rem;font-family:var(--mono);font-size:0.85rem;color:var(--d-text);outline:none;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="dark-card">
+        <div style="font-size:0.85rem;color:var(--d-text);margin-bottom:0.75rem;">💸 Platform commission</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;"><span style="font-size:0.78rem;color:var(--d-muted);">Commission rate</span><span style="font-family:var(--mono);color:var(--amber);font-size:0.88rem;" id="comm-pct">15%</span></div>
+        <input type="range" min="5" max="30" value="15" style="width:100%;accent-color:var(--amber);" oninput="document.getElementById('comm-pct').textContent=this.value+'%'">
+      </div>
+      <div class="dark-card">
+        <div style="font-size:0.85rem;color:var(--d-text);margin-bottom:0.75rem;">⚡ Surge multipliers</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;border-bottom:1px solid var(--d-border);"><span style="font-size:0.8rem;color:var(--d-muted);">Weekends</span><input type="number" step="0.1" value="1.2" style="width:60px;background:var(--dark-surf2);border:1px solid var(--d-border);border-radius:6px;padding:4px 8px;font-family:var(--mono);font-size:0.82rem;color:var(--amber);outline:none;text-align:center;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;border-bottom:1px solid var(--d-border);"><span style="font-size:0.8rem;color:var(--d-muted);">Holidays</span><input type="number" step="0.1" value="1.5" style="width:60px;background:var(--dark-surf2);border:1px solid var(--d-border);border-radius:6px;padding:4px 8px;font-family:var(--mono);font-size:0.82rem;color:var(--amber);outline:none;text-align:center;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;"><span style="font-size:0.8rem;color:var(--d-muted);">Last minute (&lt;24h)</span><input type="number" step="0.1" value="1.3" style="width:60px;background:var(--dark-surf2);border:1px solid var(--d-border);border-radius:6px;padding:4px 8px;font-family:var(--mono);font-size:0.82rem;color:var(--amber);outline:none;text-align:center;"></div>
+      </div>
+      <div style="padding:0 1rem 1.5rem;">
+        <button class="btn btn-primary" onclick="savePricing(this)">Save changes</button>
+      </div>
+    </div>
+    <div class="bottom-nav" style="background:var(--dark-surf);border-top:1px solid var(--d-border);">
+      <div class="bnav-item" onclick="go('admin-home')"><div class="bnav-icon">📊</div><div class="bnav-label" style="color:var(--d-muted);">Dashboard</div></div>
+      <div class="bnav-item" onclick="go('admin-sitter-review')"><div class="bnav-icon">🏠</div><div class="bnav-label" style="color:var(--d-muted);">Sitters</div></div>
+      <div class="bnav-item"><div class="bnav-icon">📋</div><div class="bnav-label" style="color:var(--d-muted);">Bookings</div></div>
+      <div class="bnav-item active"><div class="bnav-icon">💰</div><div class="bnav-label" style="color:var(--amber);">Pricing</div><div class="bnav-dot"></div></div>
+      <div class="bnav-item"><div class="bnav-icon">⚙️</div><div class="bnav-label" style="color:var(--d-muted);">Settings</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let currentMode = 'owner';
+
+const modeHomeScreens = {
+  owner: 'owner-home',
+  sitter: 'sitter-home',
+  admin: 'admin-home'
+};
+
+function go(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('scr-' + screenId);
+  if (target) {
+    target.classList.add('active');
+    target.style.animation = 'slideIn 0.25s ease both';
+    setTimeout(() => target.style.animation = '', 300);
+    // Scroll to top
+    const scrollArea = target.querySelector('.scroll-area');
+    if (scrollArea) scrollArea.scrollTop = 0;
+  }
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  go(modeHomeScreens[mode]);
+}
+
+function approveSitter(name) {
+  const card = document.getElementById('sitter-card-' + name);
+  if (card) {
+    card.style.transition = 'all 0.3s ease';
+    card.style.opacity = '0';
+    card.style.transform = 'translateX(40px)';
+    setTimeout(() => { card.style.display = 'none'; }, 300);
+  }
+}
+
+function savePricing(btn) {
+  const orig = btn.textContent;
+  btn.textContent = '✓ Saved!';
+  btn.style.background = '#4ADE80';
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.style.background = '';
+  }, 2000);
+}
+</script>
+</body>
+</html>

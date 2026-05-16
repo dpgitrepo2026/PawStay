@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deploy PawStay to GitHub Pages</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --amber:#E8823A;--amber-pale:#FDF3EB;
+  --cream:#FEFAF5;--bark:#2C1A0E;--bark-mid:#5C3D22;
+  --stone:#F0EBE3;--dark:#0F1117;--dark-surf:#181C27;
+  --green:#22c55e;--green-dim:rgba(34,197,94,0.1);
+  --d-text:#E8EAF0;--d-muted:#6B7280;--d-border:rgba(255,255,255,0.07);
+  --mono:'IBM Plex Mono',monospace;--serif:'Playfair Display',serif;--sans:'DM Sans',sans-serif;
+}
+body{font-family:var(--sans);background:var(--dark);color:var(--d-text);min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:720px;margin:0 auto;}
+
+.logo{font-family:var(--serif);font-size:1.4rem;font-weight:900;color:var(--d-text);margin-bottom:0.25rem;}
+.logo span{color:var(--amber);}
+.subtitle{font-size:0.85rem;color:var(--d-muted);margin-bottom:2.5rem;}
+
+h1{font-family:var(--serif);font-size:2rem;font-weight:900;color:var(--d-text);margin-bottom:0.5rem;}
+.intro{font-size:0.9rem;color:var(--d-muted);line-height:1.7;margin-bottom:2rem;font-weight:300;}
+
+/* FILES */
+.files-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;margin-bottom:2.5rem;}
+.file-card{background:var(--dark-surf);border:1px solid var(--d-border);border-radius:14px;padding:1rem;}
+.file-icon{font-size:1.4rem;margin-bottom:0.5rem;}
+.file-name{font-family:var(--mono);font-size:0.8rem;color:var(--amber);margin-bottom:0.3rem;}
+.file-desc{font-size:0.76rem;color:var(--d-muted);line-height:1.5;}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:1.25rem;margin-bottom:2.5rem;}
+.step{background:var(--dark-surf);border:1px solid var(--d-border);border-radius:16px;padding:1.25rem;display:flex;gap:1rem;align-items:flex-start;}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:white;flex-shrink:0;margin-top:1px;}
+.step-body{flex:1;}
+.step-title{font-size:0.95rem;font-weight:500;color:var(--d-text);margin-bottom:0.4rem;}
+.step-desc{font-size:0.82rem;color:var(--d-muted);line-height:1.65;font-weight:300;}
+.step-desc a{color:var(--amber);text-decoration:none;}
+.step-desc a:hover{text-decoration:underline;}
+
+/* CODE BLOCK */
+.code{background:#0d1117;border:1px solid var(--d-border);border-radius:10px;padding:0.9rem 1rem;margin-top:0.75rem;font-family:var(--mono);font-size:0.78rem;color:#79c0ff;line-height:1.8;overflow-x:auto;position:relative;}
+.code .cmd{color:#e8eaf0;}
+.code .cmt{color:var(--d-muted);}
+.copy-btn{position:absolute;top:0.6rem;right:0.6rem;background:rgba(255,255,255,0.06);border:1px solid var(--d-border);border-radius:6px;padding:3px 10px;font-size:0.68rem;color:var(--d-muted);cursor:pointer;font-family:var(--sans);transition:all 0.15s;}
+.copy-btn:hover{background:rgba(255,255,255,0.12);color:var(--d-text);}
+
+/* CALLOUT */
+.callout{border-radius:12px;padding:1rem 1.1rem;margin-top:0.75rem;display:flex;gap:0.75rem;align-items:flex-start;}
+.callout-info{background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.2);}
+.callout-tip{background:var(--green-dim);border:1px solid rgba(34,197,94,0.2);}
+.callout-icon{font-size:1rem;flex-shrink:0;margin-top:1px;}
+.callout-text{font-size:0.8rem;color:var(--d-muted);line-height:1.6;}
+.callout-text strong{color:var(--d-text);}
+
+/* RESULT */
+.result-card{background:linear-gradient(135deg,rgba(232,130,58,0.1),rgba(232,130,58,0.05));border:1px solid rgba(232,130,58,0.25);border-radius:16px;padding:1.5rem;text-align:center;margin-bottom:2rem;}
+.result-url{font-family:var(--mono);font-size:1rem;color:var(--amber);background:rgba(0,0,0,0.3);border-radius:8px;padding:0.6rem 1rem;display:inline-block;margin:0.75rem 0;}
+.result-desc{font-size:0.82rem;color:var(--d-muted);font-weight:300;}
+
+/* NEXT STEPS */
+.next-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;}
+.next-card{background:var(--dark-surf);border:1px solid var(--d-border);border-radius:12px;padding:1rem;}
+.next-icon{font-size:1.2rem;margin-bottom:0.4rem;}
+.next-title{font-size:0.85rem;font-weight:500;color:var(--d-text);margin-bottom:0.3rem;}
+.next-desc{font-size:0.75rem;color:var(--d-muted);line-height:1.5;}
+
+@media(max-width:600px){
+  .files-grid,.next-grid{grid-template-columns:1fr;}
+  h1{font-size:1.5rem;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">Paw<span>Stay</span></div>
+  <div class="subtitle">GitHub Pages Deployment Guide</div>
+
+  <h1>Deploy in 5 steps ⚡</h1>
+  <p class="intro">Your PawStay site is made of 3 plain HTML files — no build step, no Node.js, no config. GitHub Pages hosts static files for free. Here's exactly what to do.</p>
+
+  <!-- FILES -->
+  <div style="font-size:0.78rem;font-weight:500;color:var(--d-muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.75rem;">Files in your download</div>
+  <div class="files-grid">
+    <div class="file-card"><div class="file-icon">🌐</div><div class="file-name">index.html</div><div class="file-desc">Landing page — your public marketing site with all 9 services</div></div>
+    <div class="file-card"><div class="file-icon">📱</div><div class="file-name">app.html</div><div class="file-desc">Interactive mobile prototype — owner, sitter & admin flows</div></div>
+    <div class="file-card"><div class="file-icon">⚙️</div><div class="file-name">admin.html</div><div class="file-desc">Full desktop admin panel — pricing, bookings, providers</div></div>
+    <div class="file-card"><div class="file-icon">📄</div><div class="file-name">README.md</div><div class="file-desc">Project docs — shown on your GitHub repo homepage</div></div>
+  </div>
+
+  <!-- STEPS -->
+  <div style="font-size:0.78rem;font-weight:500;color:var(--d-muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.75rem;">Step-by-step</div>
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Create a free GitHub account</div>
+        <div class="step-desc">If you don't have one, go to <a href="https://github.com/signup" target="_blank">github.com/signup</a> and create a free account. Takes 2 minutes.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Create a new repository</div>
+        <div class="step-desc">
+          Go to <a href="https://github.com/new" target="_blank">github.com/new</a> and fill in:
+          <ul style="margin:0.5rem 0 0 1rem;font-size:0.8rem;line-height:2;">
+            <li><strong style="color:var(--d-text);">Repository name:</strong> <span style="font-family:var(--mono);color:var(--amber);">pawstay</span></li>
+            <li><strong style="color:var(--d-text);">Visibility:</strong> Public (required for free Pages)</li>
+            <li>Leave everything else as-is</li>
+          </ul>
+          Click <strong style="color:var(--d-text);">Create repository</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Upload your files</div>
+        <div class="step-desc">
+          In your new empty repo, click <strong style="color:var(--d-text);">Add file → Upload files</strong>.<br>
+          Drag and drop all 4 files from your download:<br>
+          <code style="font-family:var(--mono);font-size:0.75rem;color:var(--amber);">index.html, app.html, admin.html, README.md</code>
+        </div>
+        <div class="callout callout-tip" style="margin-top:0.75rem;">
+          <div class="callout-icon">💡</div>
+          <div class="callout-text"><strong>Prefer the terminal?</strong> Use these commands instead:</div>
+        </div>
+        <div class="code">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<span class="cmt"># In your terminal, inside the pawstay folder</span>
+<span class="cmd">git init</span>
+<span class="cmd">git add .</span>
+<span class="cmd">git commit -m "Initial PawStay site"</span>
+<span class="cmd">git branch -M main</span>
+<span class="cmd">git remote add origin https://github.com/YOUR_USERNAME/pawstay.git</span>
+<span class="cmd">git push -u origin main</span></div>
+        <div style="font-size:0.72rem;color:var(--d-muted);margin-top:0.5rem;">Replace <code style="font-family:var(--mono);color:var(--amber);">YOUR_USERNAME</code> with your GitHub username.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Enable GitHub Pages</div>
+        <div class="step-desc">
+          <ol style="margin:0.4rem 0 0 1rem;font-size:0.8rem;line-height:2.2;">
+            <li>In your repo, click the <strong style="color:var(--d-text);">Settings</strong> tab (top right)</li>
+            <li>Scroll down to <strong style="color:var(--d-text);">Pages</strong> in the left sidebar</li>
+            <li>Under <strong style="color:var(--d-text);">Source</strong>, select <strong style="color:var(--d-text);">Deploy from a branch</strong></li>
+            <li>Set branch to <code style="font-family:var(--mono);color:var(--amber);">main</code>, folder to <code style="font-family:var(--mono);color:var(--amber);">/ (root)</code></li>
+            <li>Click <strong style="color:var(--d-text);">Save</strong></li>
+          </ol>
+        </div>
+        <div class="callout callout-info">
+          <div class="callout-icon">ℹ️</div>
+          <div class="callout-text">GitHub will show a banner: <strong>"Your site is being deployed…"</strong> — it takes about 60 seconds.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">Your site is live! 🎉</div>
+        <div class="step-desc">Refresh the Pages settings page. GitHub will show your live URL:</div>
+        <div class="result-card" style="margin-top:0.75rem;margin-bottom:0;">
+          <div style="font-size:0.78rem;color:var(--d-muted);">Your live site URL</div>
+          <div class="result-url">https://YOUR_USERNAME.github.io/pawstay/</div>
+          <div class="result-desc">Share this with anyone — no login, no setup, works on any device</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RESULT -->
+  <div style="font-size:0.78rem;font-weight:500;color:var(--d-muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.75rem;">What you'll get</div>
+  <div style="background:var(--dark-surf);border:1px solid var(--d-border);border-radius:14px;padding:1rem;margin-bottom:2rem;">
+    <div style="display:flex;flex-direction:column;gap:0.5rem;">
+      <div style="display:flex;align-items:center;gap:0.65rem;font-size:0.82rem;"><span style="color:var(--green);">✓</span><span style="color:var(--d-text);">Landing page</span><span style="font-family:var(--mono);font-size:0.75rem;color:var(--d-muted);margin-left:auto;">/</span></div>
+      <div style="display:flex;align-items:center;gap:0.65rem;font-size:0.82rem;"><span style="color:var(--green);">✓</span><span style="color:var(--d-text);">Interactive app prototype</span><span style="font-family:var(--mono);font-size:0.75rem;color:var(--d-muted);margin-left:auto;">/app.html</span></div>
+      <div style="display:flex;align-items:center;gap:0.65rem;font-size:0.82rem;"><span style="color:var(--green);">✓</span><span style="color:var(--d-text);">Admin panel</span><span style="font-family:var(--mono);font-size:0.75rem;color:var(--d-muted);margin-left:auto;">/admin.html</span></div>
+      <div style="display:flex;align-items:center;gap:0.65rem;font-size:0.82rem;"><span style="color:var(--green);">✓</span><span style="color:var(--d-text);">Free SSL (https://)</span><span style="font-family:var(--mono);font-size:0.75rem;color:var(--d-muted);margin-left:auto;">automatic</span></div>
+      <div style="display:flex;align-items:center;gap:0.65rem;font-size:0.82rem;"><span style="color:var(--green);">✓</span><span style="color:var(--d-text);">Auto-deploys on every push</span><span style="font-family:var(--mono);font-size:0.75rem;color:var(--d-muted);margin-left:auto;">automatic</span></div>
+    </div>
+  </div>
+
+  <!-- NEXT STEPS -->
+  <div style="font-size:0.78rem;font-weight:500;color:var(--d-muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.75rem;">What's next</div>
+  <div class="next-grid">
+    <div class="next-card"><div class="next-icon">🌐</div><div class="next-title">Add a custom domain</div><div class="next-desc">Buy <code style="font-family:var(--mono);font-size:0.72rem;">pawstay.com</code> on Namecheap and point it to GitHub Pages in Settings → Pages.</div></div>
+    <div class="next-card"><div class="next-icon">🗄️</div><div class="next-title">Add a real backend</div><div class="next-desc">Connect Supabase (free) for real database, auth, and user accounts. Ask Claude to help!</div></div>
+    <div class="next-card"><div class="next-icon">💳</div><div class="next-title">Add payments</div><div class="next-desc">Integrate Stripe for booking payments and sitter payouts. Works with any HTML site.</div></div>
+    <div class="next-card"><div class="next-icon">📬</div><div class="next-title">Add a contact form</div><div class="next-desc">Use Formspree.io to make your contact form send real emails — free plan available.</div></div>
+  </div>
+
+  <div style="margin-top:2rem;padding:1rem;background:rgba(232,130,58,0.08);border-radius:12px;border:1px solid rgba(232,130,58,0.2);font-size:0.8rem;color:var(--d-muted);line-height:1.6;">
+    💡 <strong style="color:var(--d-text);">Tip:</strong> Every time you edit a file and push to GitHub, your site updates automatically within ~30 seconds. No manual deploys needed.
+  </div>
+  <div style="height:2rem;"></div>
+</div>
+
+<script>
+function copyCode(btn) {
+  const code = btn.parentElement.innerText.replace('Copy','').trim();
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+</script>
+</body>
+</html>

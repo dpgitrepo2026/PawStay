@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawStay — Trusted Pet Care, On Demand</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --amber:#E8823A;--amber-light:#F5A76A;--amber-pale:#FDF3EB;
+  --cream:#FEFAF5;--bark:#2C1A0E;--bark-mid:#5C3D22;
+  --sage:#5C7A5E;--sage-light:#EBF2EC;
+  --stone:#F0EBE3;--stone2:#E8E0D5;
+  --serif:'Playfair Display',serif;--sans:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--cream);color:var(--bark);overflow-x:hidden;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:rgba(254,250,245,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(232,130,58,0.1);}
+.logo{font-family:var(--serif);font-size:1.5rem;font-weight:900;color:var(--bark);text-decoration:none;}
+.logo span{color:var(--amber);}
+.nav-links{display:flex;gap:2rem;align-items:center;}
+.nav-links a{text-decoration:none;color:var(--bark-mid);font-size:0.9rem;font-weight:500;transition:color 0.2s;}
+.nav-links a:hover{color:var(--amber);}
+.btn-nav{background:var(--amber);color:white;border:none;border-radius:50px;padding:0.55rem 1.4rem;font-family:var(--sans);font-size:0.88rem;font-weight:500;cursor:pointer;transition:all 0.2s;text-decoration:none;display:inline-block;}
+.btn-nav:hover{background:var(--bark);}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:6rem 4rem 3rem;gap:3rem;position:relative;overflow:hidden;max-width:1200px;margin:0 auto;}
+.hero::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 70% 30%,rgba(232,130,58,0.08) 0%,transparent 60%);pointer-events:none;z-index:0;}
+.hero-content{position:relative;z-index:1;}
+.eyebrow{display:inline-flex;align-items:center;gap:0.5rem;background:var(--amber-pale);border:1px solid rgba(232,130,58,0.25);border-radius:50px;padding:0.35rem 1rem;font-size:0.8rem;font-weight:500;color:var(--amber);margin-bottom:1.5rem;animation:fadeUp 0.6s ease both;}
+h1{font-family:var(--serif);font-size:clamp(2.8rem,5vw,4rem);font-weight:900;line-height:1.1;color:var(--bark);margin-bottom:1.5rem;animation:fadeUp 0.6s 0.1s ease both;}
+h1 em{color:var(--amber);font-style:normal;}
+.sub{font-size:1.05rem;line-height:1.75;color:var(--bark-mid);max-width:480px;margin-bottom:2.5rem;animation:fadeUp 0.6s 0.2s ease both;font-weight:300;}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;animation:fadeUp 0.6s 0.3s ease both;}
+.btn-primary{background:var(--amber);color:white;border:none;border-radius:50px;padding:0.9rem 2rem;font-family:var(--sans);font-size:0.95rem;font-weight:500;cursor:pointer;transition:all 0.25s;box-shadow:0 4px 20px rgba(232,130,58,0.3);text-decoration:none;display:inline-block;}
+.btn-primary:hover{background:var(--bark);transform:translateY(-2px);}
+.btn-secondary{background:transparent;color:var(--bark);border:1.5px solid rgba(44,26,14,0.2);border-radius:50px;padding:0.9rem 2rem;font-family:var(--sans);font-size:0.95rem;font-weight:500;cursor:pointer;transition:all 0.25s;text-decoration:none;display:inline-block;}
+.btn-secondary:hover{border-color:var(--amber);color:var(--amber);}
+.stats{display:flex;gap:2.5rem;margin-top:3rem;animation:fadeUp 0.6s 0.4s ease both;}
+.stat-num{font-family:var(--serif);font-size:2rem;font-weight:700;color:var(--bark);}
+.stat-label{font-size:0.78rem;color:var(--bark-mid);}
+
+/* HERO VISUAL */
+.hero-visual{position:relative;display:flex;justify-content:center;align-items:center;animation:fadeIn 0.8s 0.2s ease both;}
+.phone-mock{background:white;border-radius:32px;padding:1.5rem;box-shadow:0 30px 80px rgba(44,26,14,0.15);width:260px;border:1px solid var(--stone);}
+.phone-svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:1rem;}
+.phone-svc{background:var(--stone);border-radius:12px;padding:0.6rem 0.4rem;text-align:center;font-size:0.6rem;color:var(--bark-mid);}
+.phone-svc .i{font-size:1.1rem;display:block;margin-bottom:2px;}
+.float-card{position:absolute;background:white;border-radius:14px;padding:0.75rem 1rem;box-shadow:0 10px 40px rgba(44,26,14,0.1);}
+.float-1{top:-15px;right:-20px;animation:float 4s ease-in-out infinite;}
+.float-2{bottom:10px;left:-30px;animation:float 4s 1.5s ease-in-out infinite;}
+.float-tag{font-size:0.75rem;font-weight:500;color:var(--bark);display:flex;align-items:center;gap:0.4rem;}
+.dot{width:8px;height:8px;border-radius:50%;}
+
+/* SERVICES SECTION */
+.section{padding:6rem 4rem;max-width:1200px;margin:0 auto;}
+.section-full{padding:6rem 4rem;background:var(--bark);}
+.s-label{font-size:0.75rem;font-weight:500;text-transform:uppercase;letter-spacing:0.1em;color:var(--amber);margin-bottom:0.75rem;}
+h2{font-family:var(--serif);font-size:clamp(2rem,3.5vw,2.8rem);font-weight:900;color:var(--bark);line-height:1.15;margin-bottom:1rem;}
+.s-sub{font-size:1rem;color:var(--bark-mid);font-weight:300;max-width:520px;line-height:1.7;}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3.5rem;}
+.svc-card{background:white;border-radius:20px;padding:1.75rem;border:1px solid var(--stone);transition:all 0.25s;cursor:default;}
+.svc-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(44,26,14,0.1);border-color:rgba(232,130,58,0.2);}
+.svc-icon-wrap{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1rem;}
+.svc-name{font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--bark);margin-bottom:0.5rem;}
+.svc-desc{font-size:0.85rem;color:var(--bark-mid);line-height:1.65;font-weight:300;margin-bottom:1rem;}
+.svc-price{font-size:0.82rem;color:var(--amber);font-weight:500;}
+.new-tag{background:var(--amber);color:white;font-size:0.6rem;padding:2px 6px;border-radius:4px;font-weight:500;margin-left:6px;vertical-align:middle;}
+
+/* HOW IT WORKS */
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3.5rem;}
+.how-card{background:white;border-radius:20px;padding:2rem;border:1px solid var(--stone);transition:all 0.25s;}
+.how-card:hover{transform:translateY(-5px);box-shadow:0 16px 48px rgba(44,26,14,0.08);}
+.how-num{font-family:var(--serif);font-size:3.5rem;font-weight:900;color:var(--amber-pale);line-height:1;margin-bottom:0.5rem;}
+.how-icon{font-size:2rem;margin-bottom:0.75rem;}
+.how-title{font-family:var(--serif);font-size:1.15rem;font-weight:700;color:var(--bark);margin-bottom:0.65rem;}
+.how-desc{font-size:0.88rem;color:var(--bark-mid);line-height:1.7;font-weight:300;}
+
+/* DEMO SECTION */
+.demo-section{padding:6rem 4rem;background:var(--stone);text-align:center;}
+.demo-section h2{color:var(--bark);}
+.demo-cards{display:flex;gap:1.5rem;justify-content:center;margin-top:3rem;flex-wrap:wrap;}
+.demo-card{background:white;border-radius:24px;padding:2rem;width:280px;border:1px solid var(--stone2);transition:all 0.25s;text-decoration:none;color:inherit;}
+.demo-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(44,26,14,0.12);border-color:var(--amber);}
+.demo-icon{font-size:2.5rem;margin-bottom:1rem;}
+.demo-name{font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--bark);margin-bottom:0.5rem;}
+.demo-desc{font-size:0.85rem;color:var(--bark-mid);line-height:1.65;font-weight:300;margin-bottom:1.25rem;}
+.demo-link{font-size:0.85rem;color:var(--amber);font-weight:500;}
+
+/* REVIEWS */
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3.5rem;}
+.review-card{background:white;border-radius:20px;padding:1.75rem;border:1px solid var(--stone);}
+.stars{color:var(--amber);font-size:0.9rem;letter-spacing:2px;margin-bottom:0.85rem;}
+.review-text{font-size:0.9rem;color:var(--bark-mid);line-height:1.75;font-style:italic;font-weight:300;margin-bottom:1.25rem;}
+.reviewer{display:flex;align-items:center;gap:0.7rem;}
+.rev-avatar{width:38px;height:38px;border-radius:50%;background:var(--amber-pale);display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.rev-name{font-size:0.85rem;font-weight:500;color:var(--bark);}
+.rev-sub{font-size:0.75rem;color:var(--bark-mid);}
+
+/* CTA */
+.cta-section{padding:6rem 4rem;text-align:center;background:var(--bark);position:relative;overflow:hidden;}
+.cta-section::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;background:rgba(232,130,58,0.1);border-radius:50%;}
+.cta-section h2{color:white;}
+.cta-section .s-label{color:var(--amber-light);}
+.cta-section p{color:rgba(255,255,255,0.55);font-weight:300;max-width:480px;margin:1rem auto 2.5rem;line-height:1.7;}
+
+/* FOOTER */
+footer{background:#1a0f07;padding:2.5rem 4rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.footer-logo{font-family:var(--serif);font-size:1.2rem;font-weight:900;color:white;}
+.footer-logo span{color:var(--amber);}
+.footer-links{display:flex;gap:1.5rem;}
+.footer-links a{font-size:0.82rem;color:rgba(255,255,255,0.35);text-decoration:none;transition:color 0.2s;}
+.footer-links a:hover{color:var(--amber-light);}
+.footer-copy{font-size:0.78rem;color:rgba(255,255,255,0.2);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem;}
+  .hero{grid-template-columns:1fr;padding:7rem 1.5rem 3rem;text-align:center;}
+  .hero-visual{display:none;}
+  .sub{max-width:100%;}
+  .stats{justify-content:center;}
+  .section{padding:4rem 1.5rem;}
+  .svc-grid,.how-grid,.reviews-grid{grid-template-columns:1fr 1fr;}
+  .demo-section{padding:4rem 1.5rem;}
+  .cta-section{padding:4rem 1.5rem;}
+  footer{padding:2rem 1.5rem;flex-direction:column;text-align:center;}
+  .section-full{padding:4rem 1.5rem;}
+}
+@media(max-width:600px){
+  .svc-grid,.how-grid,.reviews-grid{grid-template-columns:1fr;}
+  .nav-links a:not(:last-child){display:none;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">Paw<span>Stay</span></a>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#how">How it works</a>
+    <a href="#reviews">Reviews</a>
+    <a href="app.html" class="btn-nav">Try the app</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div style="max-width:1200px;margin:0 auto;">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">🐾 9 services · verified providers</div>
+      <h1>Your pet deserves<br><em>the best care</em><br>nearby</h1>
+      <p class="sub">Post a request in seconds. Verified, loving pet care providers in your neighborhood pick it up — dog walking, grooming, vet transport and more.</p>
+      <div class="hero-btns">
+        <a href="app.html" class="btn-primary">🐾 Try the app</a>
+        <a href="#services" class="btn-secondary">See all services</a>
+      </div>
+      <div class="stats">
+        <div><div class="stat-num">4,200+</div><div class="stat-label">Happy pets</div></div>
+        <div><div class="stat-num">850+</div><div class="stat-label">Verified providers</div></div>
+        <div><div class="stat-num">4.9★</div><div class="stat-label">Average rating</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone-mock">
+        <div style="font-family:'Playfair Display',serif;font-size:0.95rem;font-weight:700;color:var(--bark);margin-bottom:0.9rem;">Paw<span style="color:var(--amber);">Stay</span></div>
+        <div style="font-size:0.72rem;color:var(--bark-mid);margin-bottom:0.6rem;font-weight:500;">All services</div>
+        <div class="phone-svc-grid">
+          <div class="phone-svc"><span class="i">🏠</span>Boarding</div>
+          <div class="phone-svc"><span class="i">🐕</span>Walking</div>
+          <div class="phone-svc"><span class="i">✂️</span>Grooming</div>
+          <div class="phone-svc"><span class="i">🚗</span>Transport</div>
+          <div class="phone-svc"><span class="i">🏅</span>Training</div>
+          <div class="phone-svc"><span class="i">🏥</span>Vet</div>
+        </div>
+        <div style="background:var(--amber);border-radius:10px;padding:0.7rem;color:white;font-size:0.75rem;font-weight:500;text-align:center;">Book a service →</div>
+      </div>
+      <div class="float-card float-1"><div class="float-tag"><div class="dot" style="background:#4ADE80;"></div>Sarah accepted your job</div></div>
+      <div class="float-card float-2"><div class="float-tag"><div class="dot" style="background:var(--amber);"></div>6 providers nearby</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services" style="padding:6rem 4rem;background:var(--stone);">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="s-label">9 services available</div>
+    <h2>Everything your pet needs</h2>
+    <p class="s-sub">From everyday walks to specialist vet care — all in one app, all with verified providers.</p>
+    <div class="svc-grid">
+      <div class="svc-card"><div class="svc-icon-wrap" style="background:var(--amber-pale);">🏠</div><div class="svc-name">Boarding</div><p class="svc-desc">Overnight stays at a sitter's cozy home. Your pet gets a bed, yard, and a new best friend.</p><div class="svc-price">From $35 / night</div></div>
+      <div class="svc-card"><div class="svc-icon-wrap" style="background:#eff6ff;">🛋️</div><div class="svc-name">House Sitting</div><p class="svc-desc">A sitter comes and stays at your place — your pet sleeps in their own bed, no disruption.</p><div class="svc-price">From $50 / night</div></div>
+      <div class="svc-card"><div class="svc-icon-wrap" style="background:#f0fdfa;">🌅</div><div class="svc-name">Drop-in Visits</div><p class="svc-desc">Quick check-in for feeding, playtime and a potty break. Perfect for independent pets.</p><div class="svc-price">From $18 / visit</div></div>
+      <div class="svc-card"><div class="svc-icon-wrap" style="background:#fffbeb;">☀️</div><div class="svc-name">Doggy Daycare</div><p class="svc-desc">Full-day supervision and play at a provider's home while you're at work.</p><div class="svc-price">From $28 / day</div></div>
+      <div class="svc-card"><div class="svc-icon-wrap" style="background:#f0fdf4;">🐕</div><div class="svc-name">Dog Walking<span class="new-tag">NEW</span></div><p class="svc-desc">30 or 60-minute walks with GPS tracking. Your dog gets the exercise they need.</p><div class="svc-price">From $20 / walk</div></div>
+      <div class="svc-card"><div class="svc-icon-wrap" style="background:#faf5ff;">✂️</div><div class="svc-name">Grooming<span class="new-tag">NEW</span></div><p class="svc-desc">Bath, trim, nails, and ear cleaning. Mobile groomers come to your door.</p><div class="svc-price">From $45 / session</div></div>
+      <div class="svc-card"><div class="svc-icon-wrap" style="background:#fff1f2;">🚗</div><div class="svc-name">Vet Transport<span class="new-tag">NEW</span></div><p class="svc-desc">Safe, stress-free rides to and from vet appointments — when you can't make it.</p><div class="svc-price">From $25 / trip</div></div>
+      <div class="svc-card"><div class="svc-icon-wrap" style="background:#fff1f2;">🏅</div><div class="svc-name">Pet Training<span class="new-tag">NEW</span></div><p class="svc-desc">Certified trainers for obedience, tricks, and behaviour correction. In-home sessions.</p><div class="svc-price">From $60 / session</div></div>
+      <div class="svc-card"><div class="svc-icon-wrap" style="background:#f0fdfa;">🏥</div><div class="svc-name">Vet Services<span class="new-tag">NEW</span></div><p class="svc-desc">Mobile vet visits and teleconsults from licensed vets. Wellness checks at home.</p><div class="svc-price">From $40 / consult</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="section">
+  <div class="s-label">Simple & fast</div>
+  <h2>How PawStay works</h2>
+  <p class="s-sub">From posting a request to your pet being safe and happy — it takes minutes, not hours.</p>
+  <div class="how-grid">
+    <div class="how-card"><div class="how-num">01</div><div class="how-icon">📝</div><div class="how-title">Post your request</div><p class="how-desc">Choose a service, tell us about your pet, and set your dates. It takes under 2 minutes.</p></div>
+    <div class="how-card"><div class="how-num">02</div><div class="how-icon">🔍</div><div class="how-title">Providers apply</div><p class="how-desc">Verified providers in your area browse open requests and apply for the ones they'd love.</p></div>
+    <div class="how-card"><div class="how-num">03</div><div class="how-icon">🐾</div><div class="how-title">Enjoy peace of mind</div><p class="how-desc">Get photo updates, real-time messages, and know your pet is in loving hands.</p></div>
+  </div>
+</section>
+
+<!-- TRY THE APP -->
+<div class="demo-section" id="demo">
+  <div class="s-label" style="color:var(--amber);">Interactive prototype</div>
+  <h2>Try it yourself — no signup needed</h2>
+  <p style="color:var(--bark-mid);font-weight:300;max-width:480px;margin:0.75rem auto;line-height:1.7;">Experience the full PawStay flow — as a pet owner, a sitter, or an admin.</p>
+  <div class="demo-cards">
+    <a href="app.html?mode=owner" class="demo-card">
+      <div class="demo-icon">🐶</div>
+      <div class="demo-name">Pet Owner</div>
+      <p class="demo-desc">Browse providers, post a request, track your booking and get live updates.</p>
+      <div class="demo-link">Try owner flow →</div>
+    </a>
+    <a href="app.html?mode=sitter" class="demo-card">
+      <div class="demo-icon">🏠</div>
+      <div class="demo-name">Pet Sitter</div>
+      <p class="demo-desc">Browse open jobs, manage your services, accept bookings and earn.</p>
+      <div class="demo-link">Try sitter flow →</div>
+    </a>
+    <a href="admin.html" class="demo-card">
+      <div class="demo-icon">⚙️</div>
+      <div class="demo-name">Admin Panel</div>
+      <p class="demo-desc">Manage providers, configure all 9 service rates, and monitor bookings.</p>
+      <div class="demo-link">Open admin →</div>
+    </a>
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<section id="reviews" class="section">
+  <div class="s-label">Love from pet parents</div>
+  <h2>They trust PawStay</h2>
+  <div class="reviews-grid">
+    <div class="review-card"><div class="stars">★★★★★</div><p class="review-text">"I was so nervous leaving Biscuit for the first time. Our sitter sent photos every few hours and he looked happier than at home!"</p><div class="reviewer"><div class="rev-avatar">👩</div><div><div class="rev-name">Priya M.</div><div class="rev-sub">Golden Retriever mom</div></div></div></div>
+    <div class="review-card"><div class="stars">★★★★★</div><p class="review-text">"The dog walking service is incredible. I can see the GPS route in real time and Max comes home exhausted and happy every day."</p><div class="reviewer"><div class="rev-avatar">👨</div><div><div class="rev-name">James T.</div><div class="rev-sub">Two-dog household</div></div></div></div>
+    <div class="review-card"><div class="stars">★★★★★</div><p class="review-text">"The mobile vet service saved us a stressful car ride. Dr. Mei came to our home and our cats were so much calmer!"</p><div class="reviewer"><div class="rev-avatar">👩</div><div><div class="rev-name">Alice W.</div><div class="rev-sub">Two-cat household</div></div></div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div style="position:relative;z-index:1;">
+    <div class="s-label">Get started today</div>
+    <h2 style="color:white;">Join the PawStay family</h2>
+    <p>Whether you're looking for care or want to provide it — there's a place for you here. Free to join, no subscription.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="app.html" class="btn-primary">🐾 Try the app now</a>
+      <a href="admin.html" class="btn-secondary" style="border-color:rgba(255,255,255,0.2);color:white;">Admin demo</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Paw<span>Stay</span></div>
+  <div class="footer-links">
+    <a href="#">About</a><a href="#">Safety</a><a href="#">Blog</a><a href="#">Support</a>
+  </div>
+  <div class="footer-copy">© 2025 PawStay Inc. All rights reserved.</div>
+</footer>
+
+</body>
+</html>
